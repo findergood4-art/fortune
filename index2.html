@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Mystic Oracle | Divine Your Future</title>
+    <style>
+        :root {
+            --space-bg: #090514;
+            --mystic-gold: #dfb76c;
+            --crystal-glow: rgba(147, 51, 234, 0.6);
+            --text-light: #f3f4f6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Georgia', serif; }
+        
+        body { 
+            background-color: var(--space-bg); 
+            color: var(--text-light); 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px;
+            background-image: radial-gradient(white 1px, transparent 0);
+            background-size: 40px 40px;
+            background-opacity: 0.1;
+        }
+
+        header { text-align: center; margin: 30px 0; }
+        header h1 { color: var(--mystic-gold); font-size: 2.5rem; letter-spacing: 2px; margin-bottom: 10px; }
+        header p { font-style: italic; color: #a78bfa; }
+
+        .main-container {
+            width: 100%; max-width: 600px;
+            background: #130d22; border: 1px solid #2e1065;
+            padding: 30px; border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.7);
+            text-align: center;
+        }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; color: var(--mystic-gold); margin-bottom: 8px; font-size: 0.9rem; }
+        .input-group input, .input-group select {
+            width: 100%; padding: 12px; background: #1e1530;
+            border: 1px solid #4c1d95; border-radius: 8px;
+            color: white; font-size: 1rem; outline: none;
+        }
+        .input-group input:focus { border-color: var(--mystic-gold); }
+
+        /* Crystal Ball Animation Layout */
+        .crystal-ball-container {
+            position: relative; width: 160px; height: 160px; margin: 30px auto;
+        }
+        .crystal-ball {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            border-radius: 50%;
+            box-shadow: 0 0 40px var(--crystal-glow), inset -10px -10px 30px rgba(0,0,0,0.6);
+            cursor: pointer; position: relative; z-index: 2;
+            transition: transform 0.3s;
+        }
+        .crystal-ball:hover { transform: scale(1.05); }
+        .crystal-ball.spinning { animation: pulseGlow 1.5s infinite alternate; }
+        
+        .ball-base {
+            width: 120px; height: 25px; background: #2e1065;
+            margin: -10px auto 0; border-radius: 0 0 10px 10px;
+            border-top: 3px solid var(--mystic-gold);
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 30px rgba(168, 85, 247, 0.6); }
+            100% { box-shadow: 0 0 60px rgba(99, 102, 241, 0.9); }
+        }
+
+        button.reveal-btn {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            color: white; border: none; padding: 14px 28px;
+            font-size: 1.1rem; font-weight: bold; border-radius: 8px;
+            cursor: pointer; letter-spacing: 1px; width: 100%;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.4);
+        }
+        button.reveal-btn:hover { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+        .fortune-output {
+            margin-top: 25px; padding: 20px; background: #1e1530;
+            border-left: 4px solid var(--mystic-gold); border-radius: 4px;
+            display: none; text-align: left; line-height: 1.6;
+        }
+        .fortune-output h3 { color: var(--mystic-gold); margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>The Mystic Oracle</h1>
+    <p>Peer across the veil of time and uncover your destiny</p>
+</header>
+
+<div class="main-container">
+    <div class="input-group">
+        <label>Enter Your Full Name</label>
+        <input type="text" id="userName" placeholder="Your name connects your cosmic thread...">
+    </div>
+    
+    <div class="input-group">
+        <label>Select Your Zodiac Sign</label>
+        <select id="zodiac">
+            <option value="Aries">Aries (March 21 - April 19)</option>
+            <option value="Taurus">Taurus (April 20 - May 20)</option>
+            <option value="Gemini">Gemini (May 21 - June 20)</option>
+            <option value="Cancer">Cancer (June 21 - July 22)</option>
+            <option value="Leo">Leo (July 23 - August 22)</option>
+            <option value="Virgo">Virgo (August 23 - September 22)</option>
+            <option value="Libra">Libra (September 23 - October 22)</option>
+            <option value="Scorpio">Scorpio (October 23 - November 21)</option>
+            <option value="Sagittarius">Sagittarius (November 22 - December 21)</option>
+            <option value="Capricorn">Capricorn (December 22 - January 19)</option>
+            <option value="Aquarius">Aquarius (January 20 - February 18)</option>
+            <option value="Pisces">Pisces (February 19 - March 20)</option>
+        </select>
+    </div>
+
+    <div class="crystal-ball-container">
+        <div class="crystal-ball" id="ball" onclick="divineFuture()"></div>
+        <div class="ball-base"></div>
+    </div>
+
+    <button class="reveal-btn" onclick="divineFuture()">Consult the Oracle</button>
+
+    <div class="fortune-output" id="outputBox">
+        <h3 id="fortuneTitle">The Cosmos Speaks...</h3>
+        <p id="fortuneText"></p>
+    </div>
+</div>
+
+<script>
+    const fortunes = [
+        "A sudden structural transformation approaches. An unexpected message containing key data layout insights will find you before the next new moon.",
+        "Your planetary alignments point toward hidden wealth. An idea you discarded weeks ago holds the foundational keys to your next financial breakthrough.",
+        "The celestial patterns show a minor disruption followed by massive clarity. Trust your inner logic over external noise during the upcoming solar window.",
+        "An unexpected meeting with a stranger will realign your current career trajectory. Keep your communication channels completely clear and responsive.",
+        "Your energy fields are highly magnetic right now. Focus your design priorities intensely; the universe is ready to compile your goals into reality."
+    ];
+
+    function divineFuture() {
+        const name = document.getElementById('userName').value.trim();
+        const sign = document.getElementById('zodiac').value;
+        const ball = document.getElementById('ball');
+        const outputBox = document.getElementById('outputBox');
+        const fortuneText = document.getElementById('fortuneText');
+
+        if (!name) {
+            alert("Please whisper your name to the oracle first.");
+            return;
+        }
+
+        // Trigger visual crystal ball animation
+        ball.classList.add('spinning');
+        outputBox.style.display = "none";
+
+        setTimeout(() => {
+            ball.classList.remove('spinning');
+            
+            // Generate deterministic yet pseudo-random fortune index using character values of the user's name
+            let seed = 0;
+            for (let i = 0; i < name.length; i++) { seed += name.charCodeAt(i); }
+            const fortuneIndex = seed % fortunes.length;
+
+            document.getElementById('fortuneTitle').innerText = `${name}, the Oracle reveals for ${sign}:`;
+            fortuneText.innerText = fortunes[fortuneIndex];
+            
+            outputBox.style.display = "block";
+        }, 1200);
+    }
+</script>
+
+</body>
+</html>
